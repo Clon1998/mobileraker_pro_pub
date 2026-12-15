@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024. Patrick Schmidt.
+ * Copyright (c) 2024-2026. Patrick Schmidt.
  * All rights reserved.
  */
 
@@ -7,99 +7,72 @@ import 'package:common/data/model/hive/dashboard_component.dart';
 import 'package:common/data/model/hive/dashboard_component_type.dart';
 import 'package:common/data/model/hive/dashboard_layout.dart';
 import 'package:common/data/model/hive/dashboard_tab.dart';
-import 'package:common/data/model/hive/machine.dart';
-import 'package:common/util/logger.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../public_stub.dart';
 
 part 'dashboard_layout_service.g.dart';
 
+/// The public build always uses the default layout.
 @riverpod
-Future<DashboardLayout> dashboardLayout(DashboardLayoutRef ref, String machineUUID) async {
-  return ref.watch(dashboardLayoutServiceProvider).defaultDashboardLayout();
-}
+Future<DashboardLayout> dashboardLayoutForMachine(Ref ref, String machineUUID) async =>
+    ref.watch(dashboardLayoutServiceProvider).defaultDashboardLayout();
 
-@riverpod
-DashboardLayoutService dashboardLayoutService(DashboardLayoutServiceRef ref) {
-  ref.keepAlive();
-  return DashboardLayoutService(ref);
-}
+@Riverpod(keepAlive: true)
+DashboardLayoutService dashboardLayoutService(Ref ref) => const DashboardLayoutService();
 
 class DashboardLayoutService {
-  DashboardLayoutService(DashboardLayoutServiceRef ref) {
-    ref.onDispose(dispose);
-  }
+  const DashboardLayoutService();
 
-  /// Returns the default dashboard layout. Defined by me
-  DashboardLayout defaultDashboardLayout() {
-    return DashboardLayout(name: 'Default', tabs: [
-      DashboardTab(name: 'General', icon: 'nozzle', components: [
-        DashboardComponent(type: DashboardComponentType.machineStatus),
-        DashboardComponent(type: DashboardComponentType.temperatureSensorPreset),
-        DashboardComponent(type: DashboardComponentType.webcam),
-        DashboardComponent(type: DashboardComponentType.controlXYZ),
-        DashboardComponent(type: DashboardComponentType.zOffset),
-        DashboardComponent(type: DashboardComponentType.spoolman),
+  /// The default layout, without the cards that are not part of the public build.
+  DashboardLayout defaultDashboardLayout() => DashboardLayout.create(
+    name: 'Default',
+    tabs: [
+      _tab('General', 'nozzle', const [
+        DashboardComponentType.machineStatus,
+        DashboardComponentType.temperatureSensorPreset,
+        DashboardComponentType.webcam,
+        DashboardComponentType.controlXYZ,
+        DashboardComponentType.zOffset,
       ]),
-      DashboardTab(name: 'Control', icon: 'sliders', components: [
-        DashboardComponent(type: DashboardComponentType.macroGroup),
-        DashboardComponent(type: DashboardComponentType.controlExtruder),
-        DashboardComponent(type: DashboardComponentType.fans),
-        DashboardComponent(type: DashboardComponentType.pins),
-        DashboardComponent(type: DashboardComponentType.powerApi),
-        DashboardComponent(type: DashboardComponentType.groupedSliders),
-        DashboardComponent(type: DashboardComponentType.bedMesh),
+      _tab('Control', 'sliders', const [
+        DashboardComponentType.macroGroup,
+        DashboardComponentType.controlExtruder,
+        DashboardComponentType.fans,
+        DashboardComponentType.pins,
+        DashboardComponentType.powerApi,
+        DashboardComponentType.gcodeConsole,
+        DashboardComponentType.groupedSliders,
+        DashboardComponentType.bedMesh,
       ]),
-    ]);
-  }
+    ],
+  );
 
-  /// Returns an empty dashboard layout with one empty tab
-  DashboardLayout emptyDashboardLayout() {
-    return DashboardLayout(name: 'Empty', tabs: [
-      emptyDashboardTab('nozzle'),
-      emptyDashboardTab('sliders'),
-    ]);
-  }
+  DashboardLayout emptyDashboardLayout() =>
+      DashboardLayout.create(name: 'Empty', tabs: [emptyDashboardTab('nozzle'), emptyDashboardTab('sliders')]);
 
-  /// Returns an empty dashboard tab
-  DashboardTab emptyDashboardTab([String icon = 'nozzle']) {
-    return DashboardTab(name: 'Empty', icon: icon, components: []);
-  }
+  DashboardTab emptyDashboardTab([String icon = 'nozzle']) =>
+      DashboardTab.create(name: 'Empty', icon: icon, components: []);
 
-  DashboardLayout importFromJson(Map<String, dynamic> json) {
-    // THIS IS NOT HOW ITS ACTUALLY IMPLEMENTED
-    return defaultDashboardLayout();
-  }
+  DashboardLayout importFromJson(Map<String, dynamic> json) =>
+      throw const ProFeatureUnavailableException('Importing dashboard layouts');
 
-  Future<DashboardLayout> fetchDashboardLayoutForMachine(Machine machine) async {
-    // THIS IS NOT HOW ITS ACTUALLY IMPLEMENTED
-    return defaultDashboardLayout();
-  }
+  Future<void> saveDashboardLayoutForMachine(String machineUUID, DashboardLayout layout) async =>
+      throw const ProFeatureUnavailableException('Saving dashboard layouts');
 
-  Future<void> saveDashboardLayoutForMachine(String machineUUID, DashboardLayout layout) async {
-    // THIS IS NOT HOW ITS ACTUALLY IMPLEMENTED
-  }
+  Future<List<DashboardLayout>> availableLayouts() async => const [];
 
-  Future<List<DashboardLayout>> availableLayouts() async {
-    // THIS IS NOT HOW ITS ACTUALLY IMPLEMENTED
-    return <DashboardLayout>[];
-  }
+  Future<void> persistLayout(DashboardLayout layout) async =>
+      throw const ProFeatureUnavailableException('Saving dashboard layouts');
 
-  Future<void> persistLayout(DashboardLayout layout) async {
-    // THIS IS NOT HOW ITS ACTUALLY IMPLEMENTED
-    logger.i('Persisting dashboard layout ${layout.name} (${layout.uuid})');
-  }
+  Future<void> removeLayout(DashboardLayout layout) async =>
+      throw const ProFeatureUnavailableException('Removing dashboard layouts');
 
-  Future<void> removeLayout(DashboardLayout layout) async {
-    // THIS IS NOT HOW ITS ACTUALLY IMPLEMENTED
-    logger.i('Removing dashboard layout ${layout.name} (${layout.uuid})');
-  }
+  bool validateLayout(DashboardLayout layout, [bool throwIfError = false]) => true;
 
-  bool validateLayout(DashboardLayout layout, [bool throwIfError = false]) {
-    // THIS IS NOT HOW ITS ACTUALLY IMPLEMENTED
-    return true;
-  }
-
-  void dispose() {
-    logger.i('DashboardLayoutService disposed');
-  }
+  static DashboardTab _tab(String name, String icon, List<DashboardComponentType> types) => DashboardTab.create(
+    name: name,
+    icon: icon,
+    components: [for (final type in types) DashboardComponent.create(type: type)],
+  );
 }

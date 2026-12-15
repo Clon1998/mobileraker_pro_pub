@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024. Patrick Schmidt.
+ * Copyright (c) 2024-2026. Patrick Schmidt.
  * All rights reserved.
  */
 
@@ -23,7 +23,7 @@ part 'spoolman_server_info.g.dart';
 }
  */
 @freezed
-class SpoolmanServerInfo with _$SpoolmanServerInfo {
+sealed class SpoolmanServerInfo with _$SpoolmanServerInfo {
   const SpoolmanServerInfo._();
 
   @JsonSerializable(fieldRename: FieldRename.snake)
@@ -46,6 +46,12 @@ class SpoolmanServerInfo with _$SpoolmanServerInfo {
   int get versionMinor => version.split('.').elementAtOrNull(1)?.let(int.tryParse) ?? 0;
 
   int get versionPatch => version.split('.').elementAtOrNull(2)?.let(int.tryParse) ?? 0;
+
+  /// Cross-entity search, `GET /v1/search` (v0.26.0+).
+  bool get supportsSearch => compareVersion(0, 26, 0) >= 0;
+
+  /// Spool groups with aggregates, `GET /v1/spool/group` (v0.26.0+).
+  bool get supportsSpoolGroups => compareVersion(0, 26, 0) >= 0;
 
   int compareVersion(int major, int minor, int patch) {
     if (versionMajor != major) {
